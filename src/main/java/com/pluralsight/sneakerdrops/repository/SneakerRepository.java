@@ -14,5 +14,7 @@ public interface SneakerRepository extends JpaRepository<Sneaker, Integer> {
     // findByBrand becomes: select ... from sneakers where brand = ?
     List<Sneaker> findByBrand(String brand);
 
-    boolean existsByBrandAndModel(String brand,String model);
+    // True when a row already has this brand and this model.
+    // Becomes: select ... from sneakers where brand = ? and model = ?
+    boolean existsByBrandAndModel(String brand, String model);
 }

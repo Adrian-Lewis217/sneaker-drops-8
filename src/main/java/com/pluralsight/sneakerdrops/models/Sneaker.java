@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 
 // One sneaker for sale. As an entity, this class is also a table:
 // the class is the table "sneakers", each field a column, each object a row.
+// The constraints (@NotBlank, @NotNull, @Min) are the rules a sneaker must follow.
+// They are checked when a controller method has @Valid on its @RequestBody.
 @Entity
 @Table(name = "sneakers")
 public class Sneaker {
@@ -23,20 +25,19 @@ public class Sneaker {
     @Column(name = "sneaker_id")
     private int sneakerId;
 
-    @NotBlank(message = "A Brand is required")
+    @NotBlank(message = "A brand is required")
     @Column(name = "brand")
     private String brand;
 
-    @NotBlank(message = "A Model is required")
+    @NotBlank(message = "A model is required")
     @Column(name = "model")
     private String model;
 
-    @NotNull(message = "A Price is required")
-    @Min(value = 0,message = "Price cannot be negative")
+    @NotNull(message = "A price is required")
+    @Min(value = 0, message = "The price can not be negative")
     @Column(name = "price")
     private BigDecimal price;
 
-    @Min(value = 1970, message = "Release year must be 1970 or later")
     @Column(name = "release_year")
     private int releaseYear;
 

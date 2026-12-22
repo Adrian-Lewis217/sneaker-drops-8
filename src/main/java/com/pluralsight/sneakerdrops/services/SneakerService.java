@@ -29,16 +29,6 @@ public class SneakerService {
         return sneakerRepository.findById(id).orElse(null);
     }
 
-    // The first version of search, from task 2: one filter only, the brand.
-    // Task 4 replaced it with the version below, which has four filters.
-    //
-    // public List<Sneaker> search(String brand) {
-    //     if (brand != null) {
-    //         return sneakerRepository.findByBrand(brand);
-    //     }
-    //     return sneakerRepository.findAll();
-    // }
-
     // The sneakers that match every filter that was given. A filter that is null is skipped,
     // so with no filter at all this returns every sneaker.
     // The brand uses the finder method: MySQL does that filtering. The other filters run here, on the list.
@@ -59,14 +49,16 @@ public class SneakerService {
     }
 
     // Saves a new sneaker and gives it back with the id MySQL chose.
+    // Returns null, and saves nothing, when a sneaker with the same brand and model already exists.
     //
     // A POST that carries an id in its body must still create a new row.
     // save looks at the id: 0 means "insert a new row", any other id means "update that row".
     // Setting the id to 0 first means a POST can never overwrite an existing sneaker.
     public Sneaker create(Sneaker sneaker) {
-        if (sneakerRepository.existsByBrandAndModel(sneaker.getBrand(),sneaker.getModel())) {
+        if (sneakerRepository.existsByBrandAndModel(sneaker.getBrand(), sneaker.getModel())) {
             return null;
         }
+
         sneaker.setSneakerId(0);
         return sneakerRepository.save(sneaker);
     }

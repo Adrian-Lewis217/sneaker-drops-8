@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 // Receives every request that starts with /sneakers and decides the answer.
@@ -66,15 +67,25 @@ public class SneakerController {
     }
 
     // POST /sneakers: creates a sneaker from the JSON body and answers 201 with the new row and its id.
+    // @Valid checks the rules on Sneaker first: a bad body answers 400 and this method never runs.
     @PostMapping
     public ResponseEntity<Sneaker> create(@Valid @RequestBody Sneaker sneaker) {
+        checkReleaseYear(sneaker);
+
         Sneaker saved = sneakerService.create(sneaker);
+        if (saved == null) {
+            // 409 Conflict: the request is well formed, but it clashes with a row that is already there
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A sneaker " + sneaker.getBrand() + " " + sneaker.getModel() + " already exists");
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // PUT /sneakers/{id}: replaces every field of one sneaker and answers 200 with the saved sneaker.
     @PutMapping("/{id}")
-    public Sneaker update(@PathVariable int id,@Valid @RequestBody Sneaker sneaker) {
+    public Sneaker update(@PathVariable int id, @Valid @RequestBody Sneaker sneaker) {
+        checkReleaseYear(sneaker);
+
         Sneaker saved = sneakerService.update(id, sneaker);
         if (saved == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id " + id);
@@ -90,5 +101,16 @@ public class SneakerController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id " + id);
         }
         return ResponseEntity.noContent().build();
+    }
+
+    // A release year cannot be later than next year.
+    // An annotation such as @Max needs a fixed number, and next year changes every January,
+    // so this rule is checked here, in code, with the year of today's date.
+    private void checkReleaseYear(Sneaker sneaker) {
+        int nextYear = LocalDate.now().getYear() + 1;
+        if (sneaker.getReleaseYear() > nextYear) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "The release year can not be later than " + nextYear);
+        }
     }
 }
