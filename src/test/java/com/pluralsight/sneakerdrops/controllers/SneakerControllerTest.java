@@ -39,4 +39,14 @@ class SneakerControllerTest {
 
     }
 
+    @Test
+    void getById_UnknownId_Returns404() throws Exception {
+        // Arrange
+        when(sneakerService.getById(9999)).thenReturn(null);
+
+        // Act and Assert
+        mockMvc.perform(get("/sneakers/9999"))
+                .andExpect(status().isNotFound());
+
+    }
 }
