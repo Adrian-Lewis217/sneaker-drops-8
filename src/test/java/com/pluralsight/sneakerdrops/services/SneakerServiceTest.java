@@ -40,4 +40,16 @@ class SneakerServiceTest {
         assertEquals("Nike",actual.getBrand());
 
     }
+
+    @Test
+    void getById_UnknownId_ReturnsNull() {
+        // Arrange
+        when(sneakerRepository.findById(9999)).thenReturn(Optional.empty());
+
+        // Act
+        Sneaker actual = sneakerService.getById(9999);
+
+        // Assert
+        assertNull(actual);
+    }
 }
