@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SneakerServiceTest {
@@ -51,5 +51,19 @@ class SneakerServiceTest {
 
         // Assert
         assertNull(actual);
+    }
+
+    @Test
+    void create_DuplicateSneaker_ReturnsNullAndSavesNothing() {
+        // Arrange
+        Sneaker copy = new Sneaker(1,"Nike","Air Max 90",new BigDecimal("130.00"),2020,false);
+        when(sneakerRepository.existsByBrandAndModel("Nike","Air Max 90")).thenReturn(true);
+
+        // Act
+        Sneaker actual = sneakerService.create(copy);
+
+        // Assert
+        assertNull(actual);
+        verify(sneakerRepository, never()).save(any(Sneaker.class));
     }
 }
